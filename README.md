@@ -1,6 +1,8 @@
-# 👁️ Image Viewer Pro
+# Image Edition Pro
 
-Visor local de imágenes y videos optimizado para explorar carpetas del sistema directamente desde tu navegador web. Diseñado para ofrecer una experiencia fluida, rápida y ligera, ya sea de forma 100% cliente (local) mediante las APIs modernas del navegador o a través de un servidor local de Node.js.
+Revelador fotografico local-first basado en Image Vision Pro. El proyecto mantiene el visor local de imagenes y videos como base, y suma una arquitectura de edicion no destructiva con modelo `Photo`, historial de operaciones, presets, render pipeline inicial y una primera UI de revelado.
+
+Image Edition Pro vive en un repo separado para que Image Vision Pro pueda seguir evolucionando como visor puro, sin cargar con decisiones de producto propias de un editor.
 
 ---
 
