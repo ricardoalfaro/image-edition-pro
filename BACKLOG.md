@@ -68,7 +68,7 @@ La funcionalidad existente debe mantenerse en todo momento:
 - [ ] Validar UX del panel de revelado en sidebar.
 - [ ] Validar si el set inicial de controles es correcto.
 - [ ] Validar comportamiento esperado de reset/undo/redo.
-- [ ] Definir indicadores visibles para imagen editada.
+- [x] Definir indicadores visibles para imagen editada.
 - [ ] Definir como se exponen presets en la interfaz.
 
 ### Riesgos Y Deuda
@@ -225,8 +225,8 @@ Hacer tangible el nuevo enfoque con una interfaz pequena, revisable y reversible
 - [ ] Validar ubicacion del panel en sidebar.
 - [ ] Validar densidad, etiquetas y jerarquia de controles.
 - [ ] Definir si los controles deben vivir junto a carpetas o en modo/panel dedicado.
-- [ ] Definir estados para imagen sin seleccionar, video y favoritos.
-- [ ] Definir indicador de cambios no destructivos.
+- [x] Definir estados para imagen sin seleccionar, video y favoritos.
+- [x] Definir indicador de cambios no destructivos.
 - [ ] Decidir siguiente set de ajustes visibles.
 
 ## Definicion De Hecho Para Cada Cambio

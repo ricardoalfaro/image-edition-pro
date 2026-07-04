@@ -37,6 +37,7 @@ export const sidebarImportButton = document.querySelector("#sidebarImportButton"
 export const favoritePhotosCount = document.querySelector("#favoritePhotosCount");
 export const favoriteFolderButton = document.querySelector("#favoriteFolderButton");
 export const developPanel = document.querySelector("#developPanel");
+export const developStatus = document.querySelector("#developStatus");
 export const developControls = document.querySelector("#developControls");
 export const developEmptyState = document.querySelector("#developEmptyState");
 export const developUndoButton = document.querySelector("#developUndoButton");

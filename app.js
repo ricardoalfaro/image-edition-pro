@@ -6,7 +6,7 @@ import {
   closeSidebarButton, sidebarScrim, clearRecentFoldersButton, imageViewport,
   controls, activeImage, activeVideo, photoFrame, folderNav, sortSelect,
   sidebarImportButton, favoriteButton, developControls, developEmptyState,
-  developUndoButton, developResetButton, developRedoButton, developAdjustmentInputs
+  developStatus, developUndoButton, developResetButton, developRedoButton, developAdjustmentInputs
 } from "./src/dom.js";
 import {
   handleBrowserFolderIntent, handleFolderSelection, loadLocalFolder, closeViewer
@@ -23,9 +23,9 @@ import {
   cycleThemePreference, openSidebar, closeSidebar, setThemePreference, renderRecentFolders, renderFavorites
 } from "./src/ui.js";
 import { loadRecentFolders, clearRecentFolders } from "./src/storage.js";
-import { loadFavorites, toggleFavorite } from "./src/favorites.js";
+import { isFavorite, loadFavorites, toggleFavorite } from "./src/favorites.js";
 import { FAVORITES_FOLDER_PATH, HOME_CTA_SEEN_KEY } from "./src/constants.js";
-import { getPhotoIdFromMediaItem } from "./src/develop/index.js";
+import { DEFAULT_DEVELOP_ADJUSTMENTS, getPhotoIdFromMediaItem } from "./src/develop/index.js";
 import {
   redoPhotoAdjustment,
   resetPhotoAdjustments,
@@ -199,13 +199,21 @@ function getActivePhoto() {
 }
 
 function renderDevelopPanel() {
+  const activeMedia = state.images[state.activeIndex];
   const activePhoto = getActivePhoto();
+  const hasDevelopAdjustments = hasEditedDevelopAdjustments(activePhoto);
+  const activeIsFavorite = Boolean(activeMedia && activeMedia.type !== "video" && isFavorite(activeMedia));
   isSyncingDevelopControls = true;
 
   developControls.hidden = !activePhoto;
   developEmptyState.classList.toggle("is-hidden", Boolean(activePhoto));
+  developEmptyState.textContent = getDevelopEmptyStateText(activeMedia);
+  developStatus.textContent = getDevelopStatusText(activeMedia, activePhoto, hasDevelopAdjustments, activeIsFavorite);
+  developStatus.classList.toggle("is-edited", hasDevelopAdjustments);
+  developStatus.classList.toggle("is-favorite", activeIsFavorite && !hasDevelopAdjustments);
+  developStatus.setAttribute("aria-label", getDevelopStatusLabel(activeMedia, activePhoto, hasDevelopAdjustments, activeIsFavorite));
   developUndoButton.disabled = !activePhoto || activePhoto.history.past.length === 0;
-  developResetButton.disabled = !activePhoto || activePhoto.history.past.length === 0;
+  developResetButton.disabled = !activePhoto || !hasDevelopAdjustments;
   developRedoButton.disabled = !activePhoto || activePhoto.history.future.length === 0;
 
   for (const input of developAdjustmentInputs) {
@@ -217,6 +225,64 @@ function renderDevelopPanel() {
   }
 
   isSyncingDevelopControls = false;
+}
+
+function hasEditedDevelopAdjustments(photo) {
+  if (!photo?.adjustments) {
+    return false;
+  }
+
+  return Object.entries(DEFAULT_DEVELOP_ADJUSTMENTS).some(([key, defaultValue]) => {
+    const currentValue = photo.adjustments[key] ?? defaultValue;
+
+    if (defaultValue === null) {
+      return currentValue !== null;
+    }
+
+    return Number(currentValue) !== Number(defaultValue);
+  });
+}
+
+function getDevelopEmptyStateText(activeMedia) {
+  if (activeMedia?.type === "video") {
+    return "El revelado esta disponible solo para imagenes.";
+  }
+
+  return "Selecciona una imagen para revelar.";
+}
+
+function getDevelopStatusText(activeMedia, activePhoto, hasDevelopAdjustments, activeIsFavorite) {
+  if (activeMedia?.type === "video") {
+    return "Video";
+  }
+
+  if (!activePhoto) {
+    return "Sin selección";
+  }
+
+  if (hasDevelopAdjustments) {
+    return activeIsFavorite ? "Favorita editada" : "Editada";
+  }
+
+  return activeIsFavorite ? "Favorita" : "Sin cambios";
+}
+
+function getDevelopStatusLabel(activeMedia, activePhoto, hasDevelopAdjustments, activeIsFavorite) {
+  if (activeMedia?.type === "video") {
+    return "Video sin controles de revelado";
+  }
+
+  if (!activePhoto) {
+    return "No hay imagen seleccionada";
+  }
+
+  if (hasDevelopAdjustments) {
+    return activeIsFavorite
+      ? "Imagen favorita editada de forma no destructiva"
+      : "Imagen editada de forma no destructiva";
+  }
+
+  return activeIsFavorite ? "Imagen favorita sin ajustes de revelado" : "Imagen sin ajustes de revelado";
 }
 
 function updateDevelopOutput(key, value) {
